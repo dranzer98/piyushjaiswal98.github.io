@@ -1,0 +1,36 @@
+# Pull-request Axiomlet policy check. Do not also run this on push to
+# master with --base origin/master: after the tip moves the range is
+# empty and the check can exit 0 without evaluating the merged commits.
+#
+# origin/master has no .axiomlet.yml yet. --base loads policy from the
+# base ref, so this introducing pull request previews candidate policy
+# with policy-ref HEAD. After this policy lands on master, a later pull
+# request should remove policy-ref so later checks load trusted
+# base-branch policy.
+#
+# This repository uses SHA-1 object IDs, so actions/checkout@v4 is enough.
+
+name: Policy
+
+on:
+  pull_request:
+
+jobs:
+  axiomlet:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Axiomlet
+        uses: dranzer98/axiomlet@v0.4.3
+        with:
+          version: "0.4.3"
+          policy-ref: HEAD
