@@ -1,0 +1,41 @@
+# Conservative built-in policy for this GitHub Pages resume site.
+# Built-in rules only. No baseline, packs, or plugins.
+#
+# Languages present: HTML, CSS, JSON, a small JavaScript file, images,
+# fonts, SVG, and PDF. Axiomlet 0.4.3 import analyzers cover JavaScript
+# (.js) but not HTML, CSS, JSON, or static assets. architecture-boundaries
+# is omitted: there are no JavaScript module layers, and HTML/CSS
+# references are not import edges. required-tests is omitted: this tree
+# has no test files.
+version: 1
+
+rules:
+  # Current JavaScript is nodejs/app.js with no imports, so the graph
+  # has no cycles. The rule still applies if later .js modules appear.
+  no-circular-dependencies:
+    severity: error
+    options:
+      ignoreTypeOnly: true
+
+  # nodejs/app.js currently imports nothing. These packages are absent
+  # from the tree. Literal names also match subpath imports.
+  no-forbidden-imports:
+    severity: error
+    options:
+      forbidden:
+        - express
+        - lodash
+        - jquery
+        - firebase
+        - "@sentry/browser"
+        - mixpanel-browser
+        - posthog-js
+
+  # Warn when published resume data or the site entry page change.
+  # Warning severity keeps later content edits from failing the check.
+  protected-paths:
+    severity: warning
+    options:
+      paths:
+        - information.json
+        - index.html
